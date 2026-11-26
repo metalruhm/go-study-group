@@ -1,5 +1,7 @@
 package chapter3
 
+import "encoding/json"
+
 // 課題5
 // とあるマスターデータのテーブルの構造をモデル化したstructを作りました。
 // idやnameを変更できないようにカプセル化し、Getterのみ実装しました。
@@ -11,6 +13,14 @@ package chapter3
 type Master struct {
 	id   int
 	name string
+}
+
+// MarshalJSON implements the json.Marshaler interface
+func (m Master) MarshalJSON() ([]byte, error) {
+	return json.Marshal(map[string]interface{}{
+		"id":   m.id,
+		"name": m.name,
+	})
 }
 
 func (m Master) ID() int {

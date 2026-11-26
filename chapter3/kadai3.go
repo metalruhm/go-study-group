@@ -1,5 +1,7 @@
 package chapter3
 
+import "fmt"
+
 type Dog struct{}
 
 func (d Dog) Bark() string {
@@ -18,5 +20,11 @@ func (c Cat) Crow() string {
 // Catの場合はCrowを実行した結果
 // その他の場合はerrorを返却してください。
 func Kadai3(x interface{}) (string, error) {
-	return "", nil
+	if dog, ok := x.(Dog); ok {
+		return dog.Bark(), nil
+	} else if cat, ok := x.(Cat); ok {
+		return cat.Crow(), nil
+	}
+
+	return "", fmt.Errorf("unsupported type: %T", x)
 }
