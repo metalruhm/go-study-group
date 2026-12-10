@@ -1,5 +1,7 @@
 package chapter2
 
+import "fmt"
+
 // 引数のスライスsliceの要素数が
 // 0の場合、0とエラー
 // 2以下の場合、要素を掛け算
@@ -10,8 +12,22 @@ func Calc(slice []int) (int, error) {
 	// ヒント：エラーにも色々な生成方法があるが、ここではシンプルにfmtパッケージの
 	// fmt.Errorf(“invalid op=%s”, op) などでエラー内容を返却するのがよい
 	// https://golang.org/pkg/fmt/#Errorf
+	result := 0
+	if len(slice) == 0 {
+		return 0, fmt.Errorf("0です")
+	} else if len(slice) <= 2 {
+		if len(slice) == 1 {
+			result = slice[0]
+		} else {
+			result = slice[0] * slice[1]
+		}
+	} else {
+		for i := 0; i < len(slice); i++ {
+			result = result + slice[i]
+		}
+	}
 
-	return 0, nil
+	return result, nil
 }
 
 type Number struct {
@@ -22,8 +38,12 @@ type Number struct {
 // 3つの要素の中身は[{1} {2} {3}]とし、append関数を使用すること
 func Numbers() []Number {
 	// TODO Q2
+	s := []Number{}
+	s = append(s, Number{1})
+	s = append(s, Number{2})
+	s = append(s, Number{3})
 
-	return nil
+	return s
 }
 
 // 引数mをforで回し、「値」部分だけの和を返却
@@ -31,8 +51,13 @@ func Numbers() []Number {
 // キー「yon」に関しては完全一致すること
 func CalcMap(m map[string]int) int {
 	// TODO Q3
-
-	return 0
+	result := 0
+	for s, i := range m {
+		if s != "yon" {
+			result = result + i
+		}
+	}
+	return result
 }
 
 type Model struct {
@@ -42,7 +67,9 @@ type Model struct {
 // 与えられたスライスのModel全てのValueに5を足す破壊的な関数を作成
 func Add(models []Model) {
 	// TODO  Q4
-
+	for i := 0; i < len(models); i++ {
+		models[i].Value = models[i].Value + 5
+	}
 }
 
 // 引数のスライスには重複な値が格納されているのでユニークな値のスライスに加工して返却
@@ -50,13 +77,29 @@ func Add(models []Model) {
 // ex) 引数:[]slice{21,21,4,5} 戻り値:[]int{21,4,5}
 func Unique(slice []int) []int {
 	// TODO Q5
+	check := map[int]bool{}
+	for i := 0; i < len(slice); i++ {
+		if check[slice[i]] == false {
+			check[slice[i]] = true
+		}
+	}
+	result := []int{}
+	for i, _ := range check {
+		result = append(result, i)
+	}
 
-	return nil
+	return result
 }
 
 // 連続するフィボナッチ数(0, 1, 1, 2, 3, 5, ...)を返す関数(クロージャ)を返却
 func Fibonacci() func() int {
 	// TODO Q6 オプション
+	a, b := 0, 1
 
-	return nil
+	return func() int {
+		result := a
+		a, b = b, a+b
+		return result
+	}
+
 }
