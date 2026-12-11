@@ -1,5 +1,9 @@
 package chapter3
 
+import (
+	"fmt"
+)
+
 type Dog struct{}
 
 func (d Dog) Bark() string {
@@ -18,5 +22,12 @@ func (c Cat) Crow() string {
 // Catの場合はCrowを実行した結果
 // その他の場合はerrorを返却してください。
 func Kadai3(x interface{}) (string, error) {
-	return "", nil
+	switch a := x.(type) {
+	case Dog:
+		return a.Bark(), nil
+	case Cat:
+		return a.Crow(), nil
+	default:
+		return "", fmt.Errorf("犬か猫でない")
+	}
 }
