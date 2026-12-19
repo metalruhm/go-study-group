@@ -23,6 +23,13 @@ func Max[T Ordered](x, y T) T {
 	// TODO Q1
 
 	var zero T
+
+	if x > y {
+		zero = x
+	} else {
+		zero = y
+	}
+
 	return zero
 }
 
@@ -33,8 +40,12 @@ func Map[T, U any](slice []T, fn func(T) U) []U {
 	// 入力の型Tと出力の型Uが異なっていてもよいことに注目
 
 	// TODO Q2
+	result := make([]U, len(slice))
+	for i, v := range slice {
+		result[i] = fn(v)
+	}
 
-	return nil
+	return result
 }
 
 // Filter sliceの要素のうち、fnがtrueを返す要素だけを集めたスライスを返却
@@ -42,8 +53,14 @@ func Map[T, U any](slice []T, fn func(T) U) []U {
 // ex) 引数:[]int{1, 2, 3, 4}, 偶数判定のfn 戻り値:[]int{2, 4}
 func Filter[T any](slice []T, fn func(T) bool) []T {
 	// TODO Q3
+	result := make([]T, 0)
+	for _, v := range slice {
+		if fn(v) {
+			result = append(result, v)
+		}
+	}
 
-	return nil
+	return result
 }
 
 // Number 数値型だけを許可する型制約
@@ -58,6 +75,10 @@ func Sum[T Number](slice []T) T {
 	// TODO Q4
 
 	var zero T
+	for _, v := range slice {
+		zero = zero + v
+	}
+
 	return zero
 }
 
@@ -70,7 +91,7 @@ type Stack[T any] struct {
 // Push vをスタックの一番上に積む
 func (s *Stack[T]) Push(v T) {
 	// TODO Q5-1
-
+	s.items = append(s.items, v)
 }
 
 // Pop スタックの一番上の値を取り出して返却(取り出した値はスタックから削除すること)
@@ -82,7 +103,13 @@ func (s *Stack[T]) Pop() (T, bool) {
 	// TODO Q5-2
 
 	var zero T
-	return zero, false
+	if len(s.items) > 0 {
+		zero = s.items[len(s.items)-1]
+		s.items = s.items[:len(s.items)-1]
+		return zero, true
+	} else {
+		return zero, false
+	}
 }
 
 // Reduce sliceの要素を先頭から順に畳み込んだ結果を返却
@@ -93,5 +120,11 @@ func Reduce[T, U any](slice []T, init U, fn func(U, T) U) U {
 	// TODO Q6 オプション
 
 	var zero U
+	acc := init
+	for _, v := range slice {
+		acc = fn(acc, v)
+	}
+	zero = acc
+
 	return zero
 }

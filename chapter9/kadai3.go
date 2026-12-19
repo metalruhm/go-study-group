@@ -12,8 +12,12 @@ import "sync"
 // ex) ユーザー一覧をチーム名でグルーピングする、といった実務の集計処理の定番
 func GroupBy[T any, K comparable](slice []T, keyFn func(T) K) map[K][]T {
 	// TODO Q1
+	result := make(map[K][]T)
+	for _, v := range slice {
+		result[keyFn(v)] = append(result[keyFn(v)], v)
+	}
 
-	return nil
+	return result
 }
 
 // Cache 任意のキーと値を扱える、goroutineセーフなインメモリキャッシュ
@@ -31,7 +35,7 @@ func NewCache[K comparable, V any]() *Cache[K, V] {
 
 	// TODO Q2-1
 
-	return nil
+	return &Cache[K, V]{items: make(map[K]V)}
 }
 
 // Get keyに対応する値を返却。存在しない場合はVのゼロ値とfalseを返却
@@ -39,8 +43,15 @@ func (c *Cache[K, V]) Get(key K) (V, bool) {
 	// ヒント：読み取りだけなのでRLock/RUnlockを使う
 
 	// TODO Q2-2
+	c.mu.RLock()
+	defer c.mu.RUnlock()
 
 	var zero V
+	if _, ok := c.items[key]; ok {
+		zero = c.items[key]
+		return zero, true
+	}
+
 	return zero, false
 }
 
@@ -49,7 +60,10 @@ func (c *Cache[K, V]) Set(key K, value V) {
 	// ヒント：書き込みがあるのでLock/Unlockを使う
 
 	// TODO Q2-3
+	c.mu.Lock()
+	defer c.mu.Unlock()
 
+	c.items[key] = value
 }
 
 // GetOrSet keyに対応する値があればそれを返却
@@ -60,8 +74,14 @@ func (c *Cache[K, V]) GetOrSet(key K, fn func() V) V {
 	// fnが複数回実行されてしまう。チェックから書き込みまでを1つのLockで囲むこと
 
 	// TODO Q2-4
-
 	var zero V
+
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if _, ok := c.items[key]; !ok {
+		c.items[key] = fn()
+	}
+	zero = c.items[key]
 	return zero
 }
 
@@ -77,6 +97,21 @@ func ParallelMap[T, U any](slice []T, limit int, fn func(T) U) []U {
 	// ヒント3：全goroutineの完了待ちにはsync.WaitGroupを使う
 
 	// TODO Q3 オプション
+	var wg sync.WaitGroup
+	result := make([]U, len(slice))
+	sem := make(chan struct{}, limit)
+	for i, v := range slice {
+		sem <- struct{}{}
+		wg.Add(1)
+		go func(i int, v T) {
+			defer func() {
+				wg.Done()
+				<-sem
+			}()
+			result[i] = fn(v)
+		}(i, v)
+	}
+	wg.Wait()
 
-	return nil
+	return result
 }
