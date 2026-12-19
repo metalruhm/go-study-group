@@ -35,8 +35,12 @@ func ToInt64s[T Integer](slice []T) []int64 {
 	// 型パラメータTの値vもint64(v)のように型変換できる
 
 	// TODO Q1
+	result := make([]int64, len(slice))
+	for i, v := range slice {
+		result[i] = int64(v)
+	}
 
-	return nil
+	return result
 }
 
 // Join itemsを区切り文字sepで連結して返却
@@ -49,6 +53,13 @@ func Join[T ~string](items []T, sep string) T {
 	// TODO Q2
 
 	var zero T
+	for i, v := range items {
+		zero = zero + v
+		if i != len(items)-1 {
+			zero = zero + T(sep)
+		}
+	}
+
 	return zero
 }
 
@@ -61,8 +72,17 @@ func Unique[T comparable](slice []T) []T {
 	// フィールドが全てcomparableなstructもcomparableになる
 
 	// TODO Q3
+	unique := make(map[T]struct{})
+	result := []T{}
+	for _, v := range slice {
+		_, ok := unique[v]
+		if ok == false {
+			result = append(result, v)
+			unique[v] = struct{}{}
+		}
+	}
 
-	return nil
+	return result
 }
 
 // IDLike IDとして扱える型の制約
@@ -75,6 +95,15 @@ func Unique[T comparable](slice []T) []T {
 // 許可する制約になるように、この定義に1行追加すること
 type IDLike interface {
 	~int64
+	String() string
+}
+
+type ID struct {
+	ID string
+}
+
+func (id *ID) String() string {
+	return id.ID
 }
 
 // FormatIDs idsの各要素のString()の結果を区切り文字sepで連結して返却
@@ -84,6 +113,21 @@ func FormatIDs[T IDLike](ids []T, sep string) string {
 	// ヒント：基底型がint64である型はcomparableでもあるので、map[T]boolのキーに使える
 
 	// TODO Q4-2
+	var result string
+	unique := make(map[T]struct{})
+	for i, v := range ids {
+		_, ok := unique[v]
+		if ok == false {
+			result = result + v.String()
+			unique[v] = struct{}{}
+			if i != len(ids)-1 {
+				result = result + sep
+			}
+		}
+	}
+	if len(unique) == 1 {
+		result = result[:len(result)-len(sep)]
+	}
 
-	return ""
+	return result
 }
